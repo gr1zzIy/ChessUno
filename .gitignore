@@ -1,0 +1,17 @@
+[Bb]in/
+[Oo]bj/
+.idea/
+.vs/
+.vscode/
+*.user
+*.suo
+*.DotSettings.user
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+node_modules/
+*.bundle
+*.pfx
+appsettings.Local.json
