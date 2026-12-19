@@ -38,7 +38,13 @@ public sealed class Deck
 
     public void Draw(bool white)
     {
-        if (Hand(white).Count < Limit) Hand(white).Add(Take());
+        var hand = Hand(white);
+        if (hand.Count == Limit)
+        {
+            Stock.Insert(0, hand[0]);
+            hand.RemoveAt(0);
+        }
+        hand.Add(Take());
     }
 
     public void Play(bool white, Card card)
@@ -48,7 +54,7 @@ public sealed class Deck
         if (card.Effect == "Prism")
         {
             Draw(white);
-            Draw(white);
+            if (Hand(white).Count < Limit) Draw(white);
         }
     }
 
