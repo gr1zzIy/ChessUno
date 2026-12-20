@@ -39,12 +39,13 @@ public sealed class Deck
     public void Draw(bool white)
     {
         var hand = Hand(white);
+        var next = Take();
         if (hand.Count == Limit)
         {
             Stock.Insert(0, hand[0]);
             hand.RemoveAt(0);
         }
-        hand.Add(Take());
+        hand.Add(next);
     }
 
     public void Play(bool white, Card card)

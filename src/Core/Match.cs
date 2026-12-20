@@ -67,7 +67,7 @@ public sealed class Match
     private int RecordPosition(List<Move> replies)
     {
         // Повтори рахуємо за дошкою, незалежно від карт у руках.
-        int ep = replies.Any(m => m.To == Position.Passant && Position.IsCapture(m)) ? Position.Passant : -1;
+        int ep = replies.Any(m => m.To == Position.Passant && "Pp".Contains(Position.Board[m.From])) ? Position.Passant : -1;
         string key = $"{Position.Board}/{Position.White}/{Position.Rights}/{ep}";
         return Visits[key] = Visits.GetValueOrDefault(key) + 1;
     }

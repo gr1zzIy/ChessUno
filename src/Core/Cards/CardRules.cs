@@ -23,7 +23,7 @@ public static class CardRules
 
         // При взятті на проході пішак стоїть поза клітинкою призначення.
         var allowed = moves.Where(m => m.To != ward &&
-            !(m.To == p.Passant && p.IsCapture(m) && m.To + (p.White ? -8 : 8) == ward)).ToList();
+            !(m.To == p.Passant && "Pp".Contains(p.Board[m.From]) && m.To + (p.White ? -8 : 8) == ward)).ToList();
         return allowed.Count == 0 ? moves : allowed;
     }
 }
