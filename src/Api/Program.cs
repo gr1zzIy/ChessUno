@@ -1,3 +1,4 @@
+using Microsoft.OpenApi;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using RookFlux.Infrastructure;
@@ -28,7 +29,20 @@ public static class Program
         builder.Services.AddProblemDetails();
         builder.Services.AddExceptionHandler<ApiErrors>();
         builder.Services.AddEndpointsApiExplorer();
-        builder.Services.AddSwaggerGen();
+        builder.Services.AddSwaggerGen(options =>
+        {
+            options.SwaggerDoc("v1", new OpenApiInfo { Title = "RookFlux", Version = "v1" });
+            options.AddSecurityDefinition("Guest", new OpenApiSecurityScheme
+            {
+                Type = SecuritySchemeType.Http,
+                Scheme = "bearer",
+                Description = "Введіть 64 шістнадцяткові символи гостьового токена без префікса."
+            });
+            options.AddSecurityRequirement(doc => new OpenApiSecurityRequirement
+            {
+                [new OpenApiSecuritySchemeReference("Guest", doc)] = []
+            });
+        });
         builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
         {
             var origins = config.GetSection("Cors:Origins").Get<string[]>() ?? [];
@@ -38,6 +52,12 @@ public static class Program
         var app = builder.Build();
         app.UseExceptionHandler();
         app.UseCors();
+        app.Use(async (context, next) =>
+        {
+            if (context.Request.Path.StartsWithSegments("/api"))
+                context.Response.Headers.CacheControl = "no-store";
+            await next();
+        });
         app.UseSwagger();
         app.UseSwaggerUI();
         app.MapRooms();

@@ -1,4 +1,3 @@
-
 namespace RookFlux.Api;
 
 public static class RoomRoutes
