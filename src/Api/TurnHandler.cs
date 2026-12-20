@@ -1,0 +1,43 @@
+using System.Text.Json;
+using RookFlux.Core;
+using RookFlux.Infrastructure;
+
+namespace RookFlux.Api;
+
+public sealed class TurnHandler(GameDb db, RoomAccess access)
+{
+    public async Task<RoomView> Execute(string code, string token, Command command, CancellationToken ct)
+    {
+        int seat = await access.Member(code, token, ct);
+        var room = await access.Load(code, ct);
+        if (command.Version != room.Version) throw new RequestError(409, "Оновіть стан кімнати.");
+        var match = RoomAccess.Current(room) ?? throw new RuleViolation("Очікуємо другого гравця.");
+        var round = room.Rounds.Single();
+        bool white = seat == round.Number % 2;
+        if (command.Type == "rematch")
+        {
+            if (match.Result == null) throw new RuleViolation("Партія триває.");
+            var player = room.Seats.Single(s => s.Number == seat);
+            if (player.WantsRematch) throw new RuleViolation("Ви вже запропонували реванш.");
+            player.WantsRematch = true;
+            if (room.Seats.All(s => s.WantsRematch))
+            {
+                foreach (var s in room.Seats) s.WantsRematch = false;
+                match = RoomAccess.Begin(room, round.Number + 1);
+            }
+        }
+        else
+        {
+            if (command.Type == "resign") match.Resign(white);
+            else if (command.Type == "move" && command.Move is { Length: 4 or 5 })
+                match.Play(white, command.Move, command.CardId);
+            else throw new RequestError(400, "Невідома команда або формат ходу.");
+            round.State = JsonSerializer.Serialize(match);
+            round.Result = match.Result;
+            if (match.Result != null) round.Finished = DateTime.UtcNow;
+        }
+        room.Version++;
+        await db.SaveChangesAsync(ct);
+        return RoomView.For(room, seat, match);
+    }
+}
