@@ -4,10 +4,13 @@ using RookFlux.Core.Chess;
 namespace RookFlux.Core;
 
 public sealed class RuleViolation(string message) : Exception(message);
-public sealed record Turn(bool White, string Move, Card Card, bool Check, int Series, string Effect);
+public sealed record Turn(bool White, string Move, Card? Card, bool Check, int Series, string Effect, string Board, bool Swapped);
 
 public sealed class Match
 {
+    public int RulesVersion { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public Card? ActiveCard => Position.InCheck(Position.White) ? null : Deck.Pile[^1];
     public Position Position { get; set; } = new();
     public Deck Deck { get; set; } = new();
     public bool Swapped { get; set; }
@@ -21,7 +24,7 @@ public sealed class Match
 
     public static Match Start(Deck? deck = null)
     {
-        var game = new Match { Deck = deck ?? Deck.Deal() };
+        var game = new Match { RulesVersion = 3, Deck = deck ?? Deck.Deal() };
         game.RecordPosition(game.Position.Legal());
         game.BeginSeries();
         return game;
@@ -35,44 +38,78 @@ public sealed class Match
         do
         {
             Series++;
-            var card = Deck.Reveal();
-            Total = Remaining = CardRules.Moves(card);
-            if (Remaining > 0) return;
-            // Нуль під шахом не може відібрати право на захист.
             if (Position.InCheck(Position.White))
             {
                 Total = Remaining = 1;
                 return;
             }
-            History.Add(new(Position.White, "", card, false, Series, "Pass"));
+            var card = Deck.Reveal();
+            Total = Remaining = CardRules.Moves(card);
+            if (card.Effect == "Reverse") Reverse();
+            if (Remaining > 0) return;
+            History.Add(new(Position.White, "", card, false, Series, "Pass", Position.Board, Swapped));
             Position = Position with { White = !Position.White, Passant = -1 };
             Evaluate(Position.Legal());
         } while (Result == null);
     }
 
-    public string[] Options(bool white) => Result == null && white == Position.White
-        ? Position.Legal().Select(m => m.Code).ToArray() : [];
+    private void Reverse()
+    {
+        // Гравець зберігає чергу, але тепер керує іншим кольором.
+        Swapped = !Swapped;
+        Position = Position with { White = !Position.White, Passant = -1 };
+        if (Position.Legal().Count == 0)
+        {
+            Result = "draw:stalemate";
+            Remaining = 0;
+        }
+    }
 
-    public void Play(bool white, string code, string? choice = null)
+    public void Choose(bool white, string? choice)
+    {
+        EnsureTurn(white);
+        if (ActiveCard is not { Effect: "Wild" } card || Choice != null)
+            throw new RuleViolation("Зараз не можна обрати дію.");
+        Choice = CardRules.Resolve(card, choice);
+        if (Choice == "Reverse") Reverse();
+    }
+
+    public string[] Options(bool white)
+    {
+        if (Result != null || white != Position.White) return [];
+        var effect = Choice ?? ActiveCard?.Effect;
+        if (effect == "Wild") return [];
+        return Position.Legal().Select(m => m.Code)
+            .Concat(Position.Drops(effect).Select(d => d.Code)).ToArray();
+    }
+
+    private void EnsureTurn(bool white)
     {
         EnsureActive();
         if (white != Position.White) throw new RuleViolation("Зараз хід суперника.");
-        var move = Position.Legal().SingleOrDefault(m => m.Code == code);
-        if (move == default) throw new RuleViolation("Цей хід недоступний.");
-        var card = Deck.Pile[^1];
-        if (Choice != null && choice != null) throw new RuleViolation("Дію вже обрано.");
-        string effect = CardRules.Resolve(card, Choice ?? choice);
-        if (choice != null)
-        {
-            Choice = choice;
-            Total = Remaining = CardRules.Moves(card with { Effect = effect });
-        }
+    }
 
-        Position = Position.Apply(move);
+    public void Play(bool white, string code)
+    {
+        EnsureTurn(white);
+        var card = ActiveCard;
+        string effect = Choice ?? card?.Effect ?? "Defense";
+        if (effect == "Wild") throw new RuleViolation("Спочатку обери дію джокера.");
+        if (code.Length == 4 && code[1] == '@')
+        {
+            Position = Position.Drops(effect).SingleOrDefault(d => d.Code == code).Next
+                ?? throw new RuleViolation("Цю фігуру тут виставити не можна.");
+        }
+        else
+        {
+            var move = Position.Legal().SingleOrDefault(m => m.Code == code);
+            if (move == default) throw new RuleViolation("Цей хід недоступний.");
+            Position = Position.Apply(move);
+        }
         bool check = Position.InCheck(!white);
-        History.Add(new(white, code, card, check, Series, effect));
+        History.Add(new(white, code, card, check, Series, effect, Position.Board, Swapped));
         Remaining--;
-        // Мат і пат перевіряємо до додаткового ходу чи обміну сторонами.
+        // Мат і пат мають пріоритет над продовженням серії.
         var replies = Position.Legal();
         if (replies.Count == 0)
         {
@@ -83,8 +120,6 @@ public sealed class Match
         if (check) Remaining = 0;
         if (Remaining > 0 || (!check && effect == "Skip"))
             Position = Position with { White = white, Passant = -1 };
-        else if (!check && effect == "Reverse")
-            Swapped = !Swapped;
 
         Evaluate(Position.White == white ? Position.Legal() : replies);
         if (Result != null) Remaining = 0;

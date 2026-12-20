@@ -29,8 +29,9 @@ public sealed class TurnHandler(GameDb db, RoomAccess access)
         else
         {
             if (command.Type == "resign") match.Resign(white);
+            else if (command.Type == "choose") match.Choose(white, command.Choice);
             else if (command.Type == "move" && command.Move is { Length: 4 or 5 })
-                match.Play(white, command.Move, command.Choice);
+                match.Play(white, command.Move);
             else throw new RequestError(400, "Невідома команда або формат ходу.");
             round.State = JsonSerializer.Serialize(match);
             round.Result = match.Result;

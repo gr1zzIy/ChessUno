@@ -9,7 +9,7 @@ public record Guest(string Nickname);
 public record Command(int Version, string Type, string? Move = null, string? Choice = null);
 public record PlayerView(int Number, string Nickname, bool White, bool WantsRematch);
 public record GameView(int Round, string Board, bool WhiteTurn, bool Check,
-    int Series, int Remaining, int Total, string? Choice, Card Top, int Stock,
+    int Series, int Remaining, int Total, string? Choice, bool Swapped, Card? Top, int Stock,
     string[] Options, List<Turn> History, string? Result);
 public record RoomView(string Code, int Version, int You, PlayerView[] Players, GameView? Game)
 {
@@ -27,7 +27,7 @@ public record RoomView(string Code, int Version, int You, PlayerView[] Players, 
             var deck = match.Deck;
             // Порядок закритої колоди залишається на сервері.
             game = new(number, p.Board, p.White, p.InCheck(p.White), match.Series, match.Remaining, match.Total, match.Choice,
-                deck.Pile[^1], deck.Stock.Count,
+                match.Swapped, match.ActiveCard, deck.Stock.Count,
                 match.Options(white), match.History, match.Result);
         }
         return new(room.Code, room.Version, seat, players, game);

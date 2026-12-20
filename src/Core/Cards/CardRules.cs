@@ -5,9 +5,7 @@ public static class CardRules
     public static int Moves(Card card) => card.Effect switch
     {
         "Number" => card.Number,
-        "PlusTwo" => 3,
-        "PlusFour" => 5,
-        "Skip" or "Reverse" or "Wild" => 1,
+        "PlusTwo" or "PlusFour" or "Skip" or "Reverse" or "Wild" => 1,
         _ => throw new RuleViolation("Невідома карта.")
     };
 

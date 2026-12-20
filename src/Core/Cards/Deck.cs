@@ -17,12 +17,13 @@ public sealed class Deck
         {
             for (int number = 0; number <= 9; number++)
             {
-                int copies = number switch { 1 => 8, 2 => 5, 3 => 3, 4 => 2, _ => 1 };
+                int copies = number switch { 1 => 4, 2 => 3, 3 => 2, _ => 1 };
                 for (int i = 0; i < copies; i++)
                     deck.Stock.Add(new(++id, color, number, "Number"));
             }
             foreach (string effect in new[] { "Skip", "Reverse", "PlusTwo", "Wild", "PlusFour" })
-                deck.Stock.Add(new(++id, color, 0, effect));
+                for (int i = 0; i < (effect == "PlusTwo" ? 4 : 3); i++)
+                    deck.Stock.Add(new(++id, color, 0, effect));
         }
         Shuffle(deck.Stock);
         return deck;
