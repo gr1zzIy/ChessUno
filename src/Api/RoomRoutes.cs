@@ -14,9 +14,10 @@ public static class RoomRoutes
         }).WithName("CreateRoom");
 
         group.MapPost("/{code}/join", async (string code, Guest guest, HttpRequest request,
-            RoomAccess access, CancellationToken ct) =>
+            RoomAccess access, Notifications notifications, CancellationToken ct) =>
         {
             var view = await access.Enter(code, guest, RoomAccess.Token(request), ct);
+            await notifications.Changed(view);
             return view;
         }).WithName("JoinRoom");
 
@@ -24,10 +25,11 @@ public static class RoomRoutes
             access.Read(code, RoomAccess.Token(request), ct)).WithName("ReadRoom");
 
         group.MapPost("/{code}/commands", async (string code, Command command, HttpRequest request,
-            TurnHandler handler, CancellationToken ct) =>
+            TurnHandler handler, Notifications notifications, CancellationToken ct) =>
         {
             var view = await handler.Execute(code, RoomAccess.Token(request), command, ct);
             app.Logger.LogInformation("Room {Code} accepted {Command} at {Version}", code, command.Type, view.Version);
+            await notifications.Changed(view);
             return view;
         }).WithName("SendCommand");
     }

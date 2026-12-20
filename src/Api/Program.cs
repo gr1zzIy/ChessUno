@@ -20,6 +20,9 @@ public static class Program
         }.ConnectionString;
         builder.Services.AddDbContext<GameDb>(o => o.UseNpgsql(connection));
 
+        builder.Services.AddSignalR();
+        builder.Services.AddSingleton<Presence>();
+        builder.Services.AddSingleton<Notifications>();
         builder.Services.AddScoped<RoomAccess>();
         builder.Services.AddScoped<TurnHandler>();
         builder.Services.AddProblemDetails();
@@ -38,6 +41,7 @@ public static class Program
         app.UseSwagger();
         app.UseSwaggerUI();
         app.MapRooms();
+        app.MapHub<RoomHub>("/hub/rooms");
         app.MapGet("/health", async (GameDb db, CancellationToken ct) =>
             await db.Database.CanConnectAsync(ct) ? Results.Ok(new { status = "healthy" }) : Results.StatusCode(503));
         await using (var scope = app.Services.CreateAsyncScope())
