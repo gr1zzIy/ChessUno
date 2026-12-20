@@ -28,14 +28,29 @@ namespace RookFlux.Infrastructure.Migrations
                         .HasMaxLength(8)
                         .HasColumnType("character varying(8)");
 
+                    b.Property<int>("BaseSeconds")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("Created")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeadlineUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Increment")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("PerMove")
+                        .HasColumnType("boolean");
 
                     b.Property<int>("Version")
                         .IsConcurrencyToken()
                         .HasColumnType("integer");
 
                     b.HasKey("Code");
+
+                    b.HasIndex("DeadlineUtc")
+                        .HasFilter("\"DeadlineUtc\" IS NOT NULL");
 
                     b.ToTable("Rooms");
                 });

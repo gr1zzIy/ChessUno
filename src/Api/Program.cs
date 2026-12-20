@@ -26,6 +26,7 @@ public static class Program
         builder.Services.AddSingleton<Notifications>();
         builder.Services.AddScoped<RoomAccess>();
         builder.Services.AddScoped<TurnHandler>();
+        builder.Services.AddHostedService<TimeoutWorker>();
         builder.Services.AddProblemDetails();
         builder.Services.AddExceptionHandler<ApiErrors>();
         builder.Services.AddEndpointsApiExplorer();

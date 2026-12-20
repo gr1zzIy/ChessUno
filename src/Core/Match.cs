@@ -9,6 +9,7 @@ public sealed record Turn(bool White, string Move, Card? Card, bool Check, int S
 public sealed class Match
 {
     public int RulesVersion { get; set; }
+    public long[] Banks { get; set; } = [];
     [System.Text.Json.Serialization.JsonIgnore]
     public Card? ActiveCard => Position.InCheck(Position.White) ? null : Deck.Pile[^1];
     public Position Position { get; set; } = new();

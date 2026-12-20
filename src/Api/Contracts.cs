@@ -5,13 +5,13 @@ using RookFlux.Infrastructure;
 
 namespace RookFlux.Api;
 
-public record Guest(string Nickname);
+public record Guest(string Nickname, int BaseSeconds = 60, int Increment = 0, bool PerMove = true);
 public record Command(int Version, string Type, string? Move = null, string? Choice = null);
 public record PlayerView(int Number, string Nickname, bool White, bool WantsRematch);
 public record GameView(int Round, string Board, bool WhiteTurn, bool Check,
     int Series, int Remaining, int Total, string? Choice, bool Swapped, Card? Top, int Stock,
     string[] Options, List<Turn> History, string? Result);
-public record RoomView(string Code, int Version, int You, PlayerView[] Players, GameView? Game)
+public record RoomView(string Code, int Version, int You, PlayerView[] Players, GameView? Game, ClockView Clock)
 {
     public static RoomView For(Room room, int seat, Match? match)
     {
@@ -30,6 +30,6 @@ public record RoomView(string Code, int Version, int You, PlayerView[] Players, 
                 match.Swapped, match.ActiveCard, deck.Stock.Count,
                 match.Options(white), match.History, match.Result);
         }
-        return new(room.Code, room.Version, seat, players, game);
+        return new(room.Code, room.Version, seat, players, game, RoomClock.View(room, match, number));
     }
 }

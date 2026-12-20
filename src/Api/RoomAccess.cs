@@ -72,6 +72,7 @@ public sealed class RoomAccess(GameDb db)
         if (code == null)
         {
             room = new Room { Code = RandomNumberGenerator.GetString("ABCDEFGHJKLMNPQRSTUVWXYZ23456789", 8) };
+            RoomClock.Configure(room, guest);
             db.Rooms.Add(room);
         }
         else
@@ -91,6 +92,7 @@ public sealed class RoomAccess(GameDb db)
     public static Match Begin(Room room, int number)
     {
         var match = Match.Start();
+        RoomClock.Start(room, match, number);
         room.Rounds.Add(new Round { RoomCode = room.Code, Number = number, State = JsonSerializer.Serialize(match) });
         return match;
     }
