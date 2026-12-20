@@ -1,7 +1,7 @@
-using RookFlux.Core.Cards;
-using RookFlux.Core.Chess;
+using ChessUno.Core.Cards;
+using ChessUno.Core.Chess;
 
-namespace RookFlux.Core;
+namespace ChessUno.Core;
 
 public sealed class RuleViolation(string message) : Exception(message);
 public sealed record Turn(bool White, string Move, Card? Card, bool Check, int Series, string Effect, string Board, bool Swapped);

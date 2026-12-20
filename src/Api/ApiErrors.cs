@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using RookFlux.Core;
+using ChessUno.Core;
 
-namespace RookFlux.Api;
+namespace ChessUno.Api;
 
 public sealed class ApiErrors(ILogger<ApiErrors> log) : IExceptionHandler
 {

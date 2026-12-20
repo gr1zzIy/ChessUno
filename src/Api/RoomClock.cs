@@ -1,9 +1,9 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using RookFlux.Core;
-using RookFlux.Infrastructure;
+using ChessUno.Core;
+using ChessUno.Infrastructure;
 
-namespace RookFlux.Api;
+namespace ChessUno.Api;
 
 public record ClockView(int BaseSeconds, int Increment, bool PerMove, long[] Banks, int? ActiveSeat,
     DateTime? DeadlineUtc, DateTime ServerUtc);

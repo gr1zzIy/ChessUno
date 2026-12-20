@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using Microsoft.AspNetCore.SignalR;
 
-namespace RookFlux.Api;
+namespace ChessUno.Api;
 
 // Тут лише активні з'єднання. Після рестарту клієнт повторює Watch.
 public sealed class Presence

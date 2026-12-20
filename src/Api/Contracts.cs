@@ -1,9 +1,9 @@
-using RookFlux.Core;
-using RookFlux.Core.Cards;
-using RookFlux.Core.Chess;
-using RookFlux.Infrastructure;
+using ChessUno.Core;
+using ChessUno.Core.Cards;
+using ChessUno.Core.Chess;
+using ChessUno.Infrastructure;
 
-namespace RookFlux.Api;
+namespace ChessUno.Api;
 
 public record Guest(string Nickname, int BaseSeconds = 60, int Increment = 0, bool PerMove = true);
 public record Command(int Version, string Type, string? Move = null, string? Choice = null);

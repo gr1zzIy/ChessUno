@@ -1,9 +1,9 @@
 using Microsoft.OpenApi;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using RookFlux.Infrastructure;
+using ChessUno.Infrastructure;
 
-namespace RookFlux.Api;
+namespace ChessUno.Api;
 
 public static class Program
 {
@@ -15,8 +15,8 @@ public static class Program
         {
             Host = config["DB_HOST"] ?? "localhost",
             Port = config.GetValue("DB_PORT", 5432),
-            Database = "rookflux",
-            Username = "rookflux",
+            Database = "chessuno",
+            Username = "chessuno",
             Password = config["POSTGRES_PASSWORD"]
         }.ConnectionString;
         builder.Services.AddDbContext<GameDb>(o => o.UseNpgsql(connection));
@@ -32,7 +32,7 @@ public static class Program
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen(options =>
         {
-            options.SwaggerDoc("v1", new OpenApiInfo { Title = "RookFlux", Version = "v1" });
+            options.SwaggerDoc("v1", new OpenApiInfo { Title = "ChessUno", Version = "v1" });
             options.AddSecurityDefinition("Guest", new OpenApiSecurityScheme
             {
                 Type = SecuritySchemeType.Http,

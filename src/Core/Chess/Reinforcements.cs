@@ -1,4 +1,4 @@
-namespace RookFlux.Core.Chess;
+namespace ChessUno.Core.Chess;
 
 public static class Reinforcements
 {

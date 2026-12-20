@@ -2,10 +2,10 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using RookFlux.Core;
-using RookFlux.Infrastructure;
+using ChessUno.Core;
+using ChessUno.Infrastructure;
 
-namespace RookFlux.Api;
+namespace ChessUno.Api;
 
 public sealed class RequestError(int status, string message) : Exception(message)
 {

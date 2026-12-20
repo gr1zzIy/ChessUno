@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace RookFlux.Infrastructure;
+namespace ChessUno.Infrastructure;
 
 public sealed class Room
 {

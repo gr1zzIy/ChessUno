@@ -1,4 +1,4 @@
-namespace RookFlux.Api;
+namespace ChessUno.Api;
 
 public static class RoomRoutes
 {

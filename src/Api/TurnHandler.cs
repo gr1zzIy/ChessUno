@@ -1,8 +1,8 @@
 using System.Text.Json;
-using RookFlux.Core;
-using RookFlux.Infrastructure;
+using ChessUno.Core;
+using ChessUno.Infrastructure;
 
-namespace RookFlux.Api;
+namespace ChessUno.Api;
 
 public sealed class TurnHandler(GameDb db, RoomAccess access)
 {

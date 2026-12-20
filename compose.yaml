@@ -1,17 +1,17 @@
-name: rookflux
+name: chessuno
 services:
   db:
     image: postgres:17
     environment:
-      POSTGRES_DB: rookflux
-      POSTGRES_USER: rookflux
+      POSTGRES_DB: chessuno
+      POSTGRES_USER: chessuno
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     ports:
       - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:
       - data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "rookflux", "-d", "rookflux"]
+      test: ["CMD", "pg_isready", "-U", "chessuno", "-d", "chessuno"]
       interval: 5s
       timeout: 4s
       retries: 20

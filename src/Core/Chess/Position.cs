@@ -1,4 +1,4 @@
-namespace RookFlux.Core.Chess;
+namespace ChessUno.Core.Chess;
 
 public readonly record struct Move(int From, int To, char Promotion = '\0')
 {

@@ -5,11 +5,11 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
-using RookFlux.Infrastructure;
+using ChessUno.Infrastructure;
 
 #nullable disable
 
-namespace RookFlux.Infrastructure.Migrations
+namespace ChessUno.Infrastructure.Migrations
 {
     [DbContext(typeof(GameDb))]
     [Migration("20261221165504_Initial")]
@@ -25,7 +25,7 @@ namespace RookFlux.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("RookFlux.Infrastructure.Room", b =>
+            modelBuilder.Entity("ChessUno.Infrastructure.Room", b =>
                 {
                     b.Property<string>("Code")
                         .HasMaxLength(8)
@@ -43,7 +43,7 @@ namespace RookFlux.Infrastructure.Migrations
                     b.ToTable("Rooms");
                 });
 
-            modelBuilder.Entity("RookFlux.Infrastructure.Round", b =>
+            modelBuilder.Entity("ChessUno.Infrastructure.Round", b =>
                 {
                     b.Property<string>("RoomCode")
                         .HasColumnType("character varying(8)");
@@ -73,7 +73,7 @@ namespace RookFlux.Infrastructure.Migrations
                     b.ToTable("Rounds", (string)null);
                 });
 
-            modelBuilder.Entity("RookFlux.Infrastructure.Seat", b =>
+            modelBuilder.Entity("ChessUno.Infrastructure.Seat", b =>
                 {
                     b.Property<string>("RoomCode")
                         .HasColumnType("character varying(8)");
@@ -102,25 +102,25 @@ namespace RookFlux.Infrastructure.Migrations
                     b.ToTable("Seats");
                 });
 
-            modelBuilder.Entity("RookFlux.Infrastructure.Round", b =>
+            modelBuilder.Entity("ChessUno.Infrastructure.Round", b =>
                 {
-                    b.HasOne("RookFlux.Infrastructure.Room", null)
+                    b.HasOne("ChessUno.Infrastructure.Room", null)
                         .WithMany("Rounds")
                         .HasForeignKey("RoomCode")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("RookFlux.Infrastructure.Seat", b =>
+            modelBuilder.Entity("ChessUno.Infrastructure.Seat", b =>
                 {
-                    b.HasOne("RookFlux.Infrastructure.Room", null)
+                    b.HasOne("ChessUno.Infrastructure.Room", null)
                         .WithMany("Seats")
                         .HasForeignKey("RoomCode")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("RookFlux.Infrastructure.Room", b =>
+            modelBuilder.Entity("ChessUno.Infrastructure.Room", b =>
                 {
                     b.Navigation("Rounds");
 

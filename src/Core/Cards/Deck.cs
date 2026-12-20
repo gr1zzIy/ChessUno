@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 
-namespace RookFlux.Core.Cards;
+namespace ChessUno.Core.Cards;
 
 public sealed record Card(int Id, string Color, int Number, string Effect);
 

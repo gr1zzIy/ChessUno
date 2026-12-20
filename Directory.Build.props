@@ -3,6 +3,6 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <RootNamespace>RookFlux.$(MSBuildProjectName)</RootNamespace>
+    <RootNamespace>ChessUno.$(MSBuildProjectName)</RootNamespace>
   </PropertyGroup>
 </Project>
