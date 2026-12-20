@@ -13,7 +13,7 @@ public sealed class TurnHandler(GameDb db, RoomAccess access)
         if (command.Version != room.Version) throw new RequestError(409, "Оновіть стан кімнати.");
         var match = RoomAccess.Current(room) ?? throw new RuleViolation("Очікуємо другого гравця.");
         var round = room.Rounds.Single();
-        bool white = seat == round.Number % 2;
+        bool white = match.IsWhite(seat, round.Number);
         if (command.Type == "rematch")
         {
             if (match.Result == null) throw new RuleViolation("Партія триває.");
@@ -30,7 +30,7 @@ public sealed class TurnHandler(GameDb db, RoomAccess access)
         {
             if (command.Type == "resign") match.Resign(white);
             else if (command.Type == "move" && command.Move is { Length: 4 or 5 })
-                match.Play(white, command.Move, command.CardId);
+                match.Play(white, command.Move, command.Choice);
             else throw new RequestError(400, "Невідома команда або формат ходу.");
             round.State = JsonSerializer.Serialize(match);
             round.Result = match.Result;

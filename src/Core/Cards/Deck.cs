@@ -2,17 +2,12 @@ using System.Security.Cryptography;
 
 namespace RookFlux.Core.Cards;
 
-public sealed record Card(int Id, string Color, int Lane, string Effect);
+public sealed record Card(int Id, string Color, int Number, string Effect);
 
 public sealed class Deck
 {
-    public const int Limit = 4;
     public List<Card> Stock { get; set; } = [];
     public List<Card> Pile { get; set; } = [];
-    public List<Card> Light { get; set; } = [];
-    public List<Card> Dark { get; set; } = [];
-
-    public List<Card> Hand(bool white) => white ? Light : Dark;
 
     public static Deck Deal()
     {
@@ -20,55 +15,30 @@ public sealed class Deck
         int id = 0;
         foreach (string color in new[] { "Coral", "Azure", "Mint", "Gold" })
         {
-            for (int lane = 1; lane <= 4; lane++)
-                for (int copy = 0; copy < 3; copy++)
-                    deck.Stock.Add(new(++id, color, lane, "Ward"));
-            deck.Stock.Add(new(++id, color, 0, "Silence"));
-            deck.Stock.Add(new(++id, color, 0, "Prism"));
+            for (int number = 0; number <= 9; number++)
+            {
+                int copies = number switch { 1 => 8, 2 => 5, 3 => 3, 4 => 2, _ => 1 };
+                for (int i = 0; i < copies; i++)
+                    deck.Stock.Add(new(++id, color, number, "Number"));
+            }
+            foreach (string effect in new[] { "Skip", "Reverse", "PlusTwo", "Wild", "PlusFour" })
+                deck.Stock.Add(new(++id, color, 0, effect));
         }
         Shuffle(deck.Stock);
-        deck.Pile.Add(deck.Take());
-        for (int i = 0; i < Limit; i++)
-        {
-            deck.Draw(true);
-            deck.Draw(false);
-        }
         return deck;
     }
 
-    public void Draw(bool white)
-    {
-        var hand = Hand(white);
-        var next = Take();
-        if (hand.Count == Limit)
-        {
-            Stock.Insert(0, hand[0]);
-            hand.RemoveAt(0);
-        }
-        hand.Add(next);
-    }
-
-    public void Play(bool white, Card card)
-    {
-        Hand(white).Remove(card);
-        Pile.Add(card);
-        if (card.Effect == "Prism")
-        {
-            Draw(white);
-            if (Hand(white).Count < Limit) Draw(white);
-        }
-    }
-
-    private Card Take()
+    public Card Reveal()
     {
         if (Stock.Count == 0)
         {
-            Stock.AddRange(Pile.SkipLast(1));
-            Pile.RemoveRange(0, Pile.Count - 1);
+            Stock.AddRange(Pile);
+            Pile.Clear();
             Shuffle(Stock);
         }
         var card = Stock[^1];
         Stock.RemoveAt(Stock.Count - 1);
+        Pile.Add(card);
         return card;
     }
 

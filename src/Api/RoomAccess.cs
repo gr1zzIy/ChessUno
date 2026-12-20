@@ -42,8 +42,8 @@ public sealed class RoomAccess(GameDb db)
             ?? throw new RequestError(404, "Кімнату не знайдено.");
 
     public static Match? Current(Room room) => room.Rounds.Count == 0 ? null :
-        JsonSerializer.Deserialize<Match>(room.Rounds.Single().State)
-        ?? throw new InvalidDataException();
+        JsonSerializer.Deserialize<Match>(room.Rounds.Single().State) is { Series: > 0 } game ? game
+        : throw new RuleViolation("Ця кімната створена за старими правилами. Створи нову кімнату.");
 
     public async Task<RoomView> Read(string code, string token, CancellationToken ct)
     {
