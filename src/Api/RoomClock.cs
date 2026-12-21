@@ -6,7 +6,7 @@ using ChessUno.Infrastructure;
 namespace ChessUno.Api;
 
 public record ClockView(int BaseSeconds, int Increment, bool PerMove, long[] Banks, int? ActiveSeat,
-    DateTime? DeadlineUtc, DateTime ServerUtc);
+    DateTime? DeadlineUtc, DateTime ServerUtc, DateTime?[] ReconnectUntilUtc);
 
 public static class RoomClock
 {
@@ -25,7 +25,8 @@ public static class RoomClock
 
     public static ClockView View(Room room, Match? game, int round) =>
         new(room.BaseSeconds, room.Increment, room.PerMove, game?.Banks ?? [],
-            game == null || game.Result != null ? null : Active(game, round), room.DeadlineUtc, DateTime.UtcNow);
+            game == null || game.Result != null || Paused(room) ? null : Active(game, round),
+            room.DeadlineUtc, DateTime.UtcNow, [room.Reconnect0Utc, room.Reconnect1Utc]);
 
     public static void Start(Room room, Match game, int round)
     {
@@ -33,7 +34,17 @@ public static class RoomClock
         Schedule(room, game, round);
     }
 
-    private static void Schedule(Room room, Match game, int round)
+    public static bool Paused(Room room) => room.Reconnect0Utc != null || room.Reconnect1Utc != null;
+
+    // Зберігаємо невикористані мілісекунди. Повторний Watch не дає нового ліміту.
+    public static void Pause(Room room, Match game, int round, DateTime now)
+    {
+        if (room.DeadlineUtc is not { } deadline) return;
+        game.Banks[Active(game, round)] = Math.Max(0, (long)Math.Ceiling((deadline - now).TotalMilliseconds));
+        room.DeadlineUtc = null;
+    }
+
+    public static void Schedule(Room room, Match game, int round)
     {
         room.DeadlineUtc = room.BaseSeconds == 0 || game.Result != null ? null :
             DateTime.UtcNow.AddMilliseconds(game.Banks[Active(game, round)]);
@@ -41,7 +52,19 @@ public static class RoomClock
 
     public static bool Expire(Room room, Match game, int round, DateTime now)
     {
-        if (game.Result != null || room.DeadlineUtc is not { } deadline || now < deadline) return false;
+        if (game.Result != null) return false;
+        if (Paused(room))
+        {
+            // При двох розривах програє той, чий строк сплив першим.
+            var first = room.Reconnect0Utc ?? DateTime.MaxValue;
+            var second = room.Reconnect1Utc ?? DateTime.MaxValue;
+            if (now < first && now < second) return false;
+            game.Result = first == second ? "draw:disconnect" :
+                game.IsWhite(first < second ? 0 : 1, round) ? "black:disconnect" : "white:disconnect";
+            room.Reconnect0Utc = room.Reconnect1Utc = null;
+            return true;
+        }
+        if (room.DeadlineUtc is not { } deadline || now < deadline) return false;
         game.Banks[Active(game, round)] = 0;
         game.Result = game.Position.White ? "black:timeout" : "white:timeout";
         room.DeadlineUtc = null;
@@ -75,7 +98,8 @@ public sealed class TimeoutWorker(IServiceScopeFactory scopes, Notifications not
                 var db = scope.ServiceProvider.GetRequiredService<GameDb>();
                 var access = scope.ServiceProvider.GetRequiredService<RoomAccess>();
                 var now = DateTime.UtcNow;
-                var codes = await db.Rooms.Where(r => r.DeadlineUtc <= now)
+                var codes = await db.Rooms.Where(r => r.DeadlineUtc <= now ||
+                        r.Reconnect0Utc <= now || r.Reconnect1Utc <= now)
                     .OrderBy(r => r.DeadlineUtc).Take(100).Select(r => r.Code).ToListAsync(ct);
                 foreach (var code in codes)
                 {

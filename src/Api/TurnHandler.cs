@@ -16,6 +16,8 @@ public sealed class TurnHandler(GameDb db, RoomAccess access)
         var round = room.Rounds.Single();
         bool white = match.IsWhite(seat, round.Number);
         bool expired = RoomClock.Expire(room, match, round.Number, received);
+        if (RoomClock.Paused(room))
+            throw new RequestError(409, "Партія на паузі. Очікуємо відновлення зв’язку.");
         if (!expired && command.Type == "rematch")
         {
             if (match.Result == null) throw new RuleViolation("Партія триває.");

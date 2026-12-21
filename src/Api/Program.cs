@@ -21,7 +21,12 @@ public static class Program
         }.ConnectionString;
         builder.Services.AddDbContext<GameDb>(o => o.UseNpgsql(connection));
 
-        builder.Services.AddSignalR();
+        builder.Services.AddSignalR(options =>
+        {
+            options.KeepAliveInterval = TimeSpan.FromSeconds(2);
+            options.ClientTimeoutInterval = TimeSpan.FromSeconds(6);
+        });
+        builder.Services.AddScoped<ReconnectService>();
         builder.Services.AddSingleton<Presence>();
         builder.Services.AddSingleton<Notifications>();
         builder.Services.AddScoped<RoomAccess>();

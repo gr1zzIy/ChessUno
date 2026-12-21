@@ -10,6 +10,8 @@ public sealed class Room
     public int Increment { get; set; }
     public bool PerMove { get; set; }
     public DateTime? DeadlineUtc { get; set; }
+    public DateTime? Reconnect0Utc { get; set; }
+    public DateTime? Reconnect1Utc { get; set; }
     public DateTime Created { get; set; } = DateTime.UtcNow;
     public List<Seat> Seats { get; set; } = [];
     public List<Round> Rounds { get; set; } = [];
@@ -44,6 +46,8 @@ public sealed class GameDb(DbContextOptions<GameDb> options) : DbContext(options
         var rooms = model.Entity<Room>();
         rooms.HasKey(x => x.Code);
         rooms.HasIndex(x => x.DeadlineUtc).HasFilter("\"DeadlineUtc\" IS NOT NULL");
+        rooms.HasIndex(x => x.Reconnect0Utc).HasFilter("\"Reconnect0Utc\" IS NOT NULL");
+        rooms.HasIndex(x => x.Reconnect1Utc).HasFilter("\"Reconnect1Utc\" IS NOT NULL");
         rooms.Property(x => x.Code).HasMaxLength(8);
         rooms.Property(x => x.Version).IsConcurrencyToken();
         rooms.HasMany(x => x.Seats).WithOne().HasForeignKey(x => x.RoomCode);

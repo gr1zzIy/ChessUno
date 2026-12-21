@@ -28,7 +28,7 @@ public record RoomView(string Code, int Version, int You, PlayerView[] Players, 
             // Порядок закритої колоди залишається на сервері.
             game = new(number, p.Board, p.White, p.InCheck(p.White), match.Series, match.Remaining, match.Total, match.Choice,
                 match.Swapped, match.ActiveCard, deck.Stock.Count,
-                match.Options(white), match.History, match.Result);
+                RoomClock.Paused(room) ? [] : match.Options(white), match.History, match.Result);
         }
         return new(room.Code, room.Version, seat, players, game, RoomClock.View(room, match, number));
     }

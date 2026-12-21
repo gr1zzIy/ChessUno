@@ -9,12 +9,12 @@ public sealed class Presence
     private readonly ConcurrentDictionary<string, (string Code, int Seat)> connections = new();
 
     public void Add(string id, string code, int seat) => connections[id] = (code, seat);
-    public string? Remove(string id) => connections.TryRemove(id, out var value) ? value.Code : null;
+    public (string Code, int Seat)? Remove(string id) => connections.TryRemove(id, out var value) ? value : null;
     public int[] Online(string code) => connections.Values.Where(c => c.Code == code)
         .Select(c => c.Seat).Distinct().ToArray();
 }
 
-public sealed class RoomHub(RoomAccess access, Presence presence) : Hub
+public sealed class RoomHub(RoomAccess access, Presence presence, ReconnectService reconnect) : Hub
 {
     public async Task Watch(string code, string token)
     {
@@ -26,13 +26,17 @@ public sealed class RoomHub(RoomAccess access, Presence presence) : Hub
         await Groups.AddToGroupAsync(id, code);
         Context.Items["room"] = code;
         presence.Add(id, code, seat);
+        await reconnect.Sync(code, seat);
         await Clients.Group(code).SendAsync("Online", presence.Online(code));
     }
 
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
-        if (presence.Remove(Context.ConnectionId) is { } code)
-            await Clients.Group(code).SendAsync("Online", presence.Online(code));
+        if (presence.Remove(Context.ConnectionId) is { } member)
+        {
+            await reconnect.Sync(member.Code, member.Seat);
+            await Clients.Group(member.Code).SendAsync("Online", presence.Online(member.Code));
+        }
         await base.OnDisconnectedAsync(exception);
     }
 }
