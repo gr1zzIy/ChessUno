@@ -8,6 +8,10 @@ public sealed class Presence
 {
     private readonly ConcurrentDictionary<string, (string Code, int Seat)> connections = new();
 
+    // Фіксована кількість блокувань не росте разом із числом завершених кімнат.
+    private readonly SemaphoreSlim[] gates = Enumerable.Range(0, 64).Select(_ => new SemaphoreSlim(1, 1)).ToArray();
+    public SemaphoreSlim Gate(string code) => gates[(int)((uint)code.GetHashCode() % gates.Length)];
+
     public void Add(string id, string code, int seat) => connections[id] = (code, seat);
     public (string Code, int Seat)? Remove(string id) => connections.TryRemove(id, out var value) ? value : null;
     public int[] Online(string code) => connections.Values.Where(c => c.Code == code)
