@@ -20,11 +20,20 @@ public sealed class RoomAccess(GameDb db)
         return value.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) ? value[7..] : "";
     }
 
+    // У базі зберігаємо лише відбиток токена. З нього не відновлюємо втрачений секрет.
     private static string Hash(string token)
     {
         if (token is not { Length: 64 } || !token.All(char.IsAsciiHexDigit))
             throw new RequestError(401, "Потрібен токен гравця.");
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+    }
+
+    public async Task<RoomView> FindMine(string token, CancellationToken ct)
+    {
+        var hash = Hash(token);
+        var code = await db.Seats.Where(s => s.TokenHash == hash).Select(s => s.RoomCode)
+            .SingleOrDefaultAsync(ct) ?? throw new RequestError(404, "Токен ще не прив’язано до кімнати.");
+        return await Read(code, token, ct);
     }
 
     public async Task<int> Member(string code, string token, CancellationToken ct)

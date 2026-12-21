@@ -1,4 +1,5 @@
 using Microsoft.OpenApi;
+using Swashbuckle.AspNetCore.Swagger;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using ChessUno.Infrastructure;
@@ -31,24 +32,13 @@ public static class Program
         builder.Services.AddSingleton<Notifications>();
         builder.Services.AddScoped<RoomAccess>();
         builder.Services.AddScoped<TurnHandler>();
-        builder.Services.AddHostedService<TimeoutWorker>();
+        bool exporting = args is ["--export-openapi", _];
+        if (!exporting) builder.Services.AddHostedService<TimeoutWorker>();
+        else builder.WebHost.UseUrls("http://127.0.0.1:0");
         builder.Services.AddProblemDetails();
         builder.Services.AddExceptionHandler<ApiErrors>();
         builder.Services.AddEndpointsApiExplorer();
-        builder.Services.AddSwaggerGen(options =>
-        {
-            options.SwaggerDoc("v1", new OpenApiInfo { Title = "ChessUno", Version = "v1" });
-            options.AddSecurityDefinition("Guest", new OpenApiSecurityScheme
-            {
-                Type = SecuritySchemeType.Http,
-                Scheme = "bearer",
-                Description = "Введіть 64 шістнадцяткові символи гостьового токена без префікса."
-            });
-            options.AddSecurityRequirement(doc => new OpenApiSecurityRequirement
-            {
-                [new OpenApiSecuritySchemeReference("Guest", doc)] = []
-            });
-        });
+        builder.Services.AddSwaggerGen(ApiDocumentation.Configure);
         builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
         {
             var origins = config.GetSection("Cors:Origins").Get<string[]>() ?? [];
@@ -65,11 +55,32 @@ public static class Program
             await next();
         });
         app.UseSwagger();
-        app.UseSwaggerUI();
+        app.UseSwaggerUI(ui =>
+        {
+            ui.DocumentTitle = "ChessUno API";
+            ui.SwaggerEndpoint("./chessuno/swagger.json", "ChessUno");
+            ui.DisplayRequestDuration();
+            ui.EnableFilter();
+        });
         app.MapRooms();
         app.MapHub<RoomHub>("/hub/rooms");
         app.MapGet("/health", async (GameDb db, CancellationToken ct) =>
-            await db.Database.CanConnectAsync(ct) ? Results.Ok(new { status = "healthy" }) : Results.StatusCode(503));
+            await db.Database.CanConnectAsync(ct) ? Results.Ok(new { status = "healthy" }) : Results.StatusCode(503))
+            .WithName("Health").WithTags("Service").WithSummary("Перевірити доступність PostgreSQL")
+            .WithDescription("Без токена. Повертає 200, якщо БД доступна, або 503.")
+            .Produces(200).Produces(503);
+        // Minimal API реєструє маршрути під час старту. Для експорту БД і таймер не потрібні.
+        if (args is ["--export-openapi", var path])
+        {
+            await app.StartAsync();
+            var provider = app.Services.GetRequiredService<ISwaggerProvider>();
+            var document = provider.GetSwagger("chessuno");
+            if (document.Paths.Count == 0) throw new InvalidOperationException("OpenAPI routes are missing.");
+            await using var output = File.Create(path);
+            await document.SerializeAsJsonAsync(output, OpenApiSpecVersion.OpenApi3_0);
+            await app.StopAsync();
+            return;
+        }
         await using (var scope = app.Services.CreateAsyncScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<GameDb>();
