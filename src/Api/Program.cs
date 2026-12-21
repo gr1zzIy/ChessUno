@@ -54,6 +54,8 @@ public static class Program
                 context.Response.Headers.CacheControl = "no-store";
             await next();
         });
+        app.UseDefaultFiles();
+        app.UseStaticFiles();
         app.UseSwagger();
         app.UseSwaggerUI(ui =>
         {
@@ -62,7 +64,6 @@ public static class Program
             ui.DisplayRequestDuration();
             ui.EnableFilter();
         });
-        app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription();
         app.MapRooms();
         app.MapHub<RoomHub>("/hub/rooms");
         app.MapGet("/health", async (GameDb db, CancellationToken ct) =>

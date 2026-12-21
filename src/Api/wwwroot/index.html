@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ChessUno · Шахи з картами</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="vendor/signalr.min.js"></script>
+    <script defer src="client.js"></script>
+    <script defer src="clock.js"></script>
+    <script defer src="game.js"></script>
+  </head>
+  <body>
+    <header>
+      <strong class="brand"
+        ><svg viewBox="0 0 32 32">
+          <path d="M3 3h6v6h4V3h6v6h4V3h6v10l-5 4v7H8v-7l-5-4ZM5 26h22v4H5Z" /></svg
+        >ChessUno</strong
+      >
+      <button id="rules">Як грати</button><button id="leave" hidden>Вийти</button>
+    </header>
+    <main>
+      <section id="lobby">
+        <div class="intro">
+          <div class="fan" aria-hidden="true">
+            <i class="Coral">2</i><i class="Azure">4</i><i class="Mint" id="hero"></i>
+          </div>
+          <small>ШАХИ &nbsp; × &nbsp; КАРТИ &nbsp; / &nbsp; 1 НА 1</small>
+          <h1>Одна карта.<br />Серія ходів.</h1>
+          <p>
+            Відкрий карту, зіграй кілька ходів поспіль або поміняйся сторонами. Перемагає той, хто поставить мат.
+          </p>
+        </div>
+        <form id="entry" class="panel">
+          <h2>Нова партія</h2>
+          <label
+            >Твій нікнейм<input id="nickname" required maxlength="24" placeholder="Ім’я за дошкою"
+          /></label>
+          <div class="controlGrid">
+            <label>Час<select id="mode">
+              <option value="move">На хід</option>
+              <option value="game">На партію</option>
+              <option value="off">Без часу</option>
+            </select></label>
+            <label id="presetLabel">Контроль<select id="preset"></select></label>
+          </div>
+          <div id="custom" hidden>
+            <label>Хвилини<input type="number" id="minutes" min="0" max="1440" value="1"></label>
+            <label>Секунди<input type="number" id="seconds" min="0" max="59" value="0"></label>
+            <label id="bonusLabel">Бонус, с<input type="number" id="bonus" min="0" max="600" value="0"></label>
+          </div>
+          <p id="timeHelp"></p>
+          <button class="primary" id="create">Створити кімнату</button>
+          <hr />
+          <label
+            >Маєш запрошення?<input
+              id="code"
+              maxlength="8"
+              placeholder="Код кімнати"
+              autocomplete="off"
+          /></label>
+          <button id="join" formnovalidate>Приєднатися</button>
+        </form>
+      </section>
+      <section id="waiting" hidden class="panel">
+        <small>КІМНАТА</small>
+        <h2 id="invite"></h2><small id="waitTime"></small>
+        <p>Передай цей код супернику. Партія почнеться автоматично.</p>
+        <button class="primary" id="copy">Скопіювати код</button>
+      </section>
+      <section id="table" hidden>
+        <div>
+          <div class="line">
+            <b id="opponent"></b><span id="online"></span><span id="count"></span><time id="theirClock"></time>
+          </div>
+          <div role="status" id="reconnect" hidden></div>
+          <div id="board"></div>
+          <nav id="replay" aria-label="Перегляд позицій">
+            <button id="first" aria-label="Початкова позиція">|‹</button>
+            <button id="back" aria-label="Попередній хід">←</button>
+            <button id="live">До партії</button>
+            <button id="next" aria-label="Наступний хід">→</button>
+            <button id="end" aria-label="Поточна позиція">›|</button>
+          </nav>
+          <div class="line"><b id="me"></b><span id="round"></span><time id="myClock"></time></div>
+        </div>
+        <aside class="panel">
+          <small id="room"></small><div id="timeLabel"></div>
+          <h2 id="turn"></h2>
+          <div class="line">
+            <div id="top"></div>
+            <p id="hint"></p>
+          </div>
+          <div id="choices" hidden>
+            <button data-action="PlusTwo">+2</button>
+            <button data-action="Skip">Блок</button>
+            <button data-action="Reverse">Обмін</button>
+          </div>
+          <div id="material" hidden></div>
+          <div class="line"><b id="progress" aria-live="polite"></b><small id="stock"></small></div>
+          <div id="steps"></div>
+          <p id="event" role="status"></p>
+          <hr />
+          <small>ІСТОРІЯ ПАРТІЇ</small>
+          <div id="log"></div>
+          <button id="resign">Здатися</button>
+          <button class="primary" id="rematch">Реванш</button>
+        </aside>
+      </section>
+    </main>
+    <dialog id="help">
+      <h2>Одна карта на серію</h2>
+      <p>Карта відкривається автоматично. Натисни на фігуру, потім на підсвічену клітинку. Можна ходити тією самою фігурою кілька разів.</p>
+      <p><b>1–9</b> дають стільки ж ходів поспіль. <b>0</b> пропускає твою чергу. Колір карти декоративний.</p>
+      <p><b>+2</b> дозволяє додати пішака, <b>+4</b> — коня, слона або пішака. Обери фігуру та вільну клітинку на своїй половині. Пішак не може стояти на крайніх горизонталях. Замість підсилення можна зробити звичайний хід.</p>
+      <p><b>Блок</b> після одного ходу пропускає суперника. <b>Обмін</b> одразу повертає дошку. Ти ходиш за новий колір. <b>Джокер</b> дає вибір між +2, блоком і обміном.</p>
+      <p><b>Шах</b> завершує серію і скасовує блок. Захисник робить один хід без карти. На зустрічний шах діє те саме правило.</p>
+      <p>Мат виграє. Пат, брак матеріалу, три повтори або 100 півходів без взяття, виставлення фігури й руху пішака дають нічию.</p>
+      <p>«На хід» оновлює час після кожного переміщення або виставлення. «На партію» додає вибраний бонус у секундах. Вибір джокера та перегляд історії не зупиняють годинник. Якщо час вичерпано, виграє суперник.</p>
+      <p>Гортай історію стрілками ← → або натисни на запис ходу. «До партії» повертає на актуальну дошку.</p>
+      <form method="dialog"><button class="primary">Зрозуміло</button></form>
+    </dialog>
+    <dialog id="promote">
+      <h2>Перетворення пішака</h2>
+      <div></div>
+    </dialog>
+    <div id="toast" role="alert" hidden></div>
+  </body>
+</html>
