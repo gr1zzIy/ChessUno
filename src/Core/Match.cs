@@ -90,6 +90,8 @@ public sealed class Match
         if (white != Position.White) throw new RuleViolation("Зараз хід суперника.");
     }
 
+    /// <summary>Застосовує одну легальну дію, перевіряє завершення партії та передає чергу.</summary>
+    /// <remarks>Хід у межах серії не відкриває наступну карту. Шах завжди перериває серію.</remarks>
     public void Play(bool white, string code)
     {
         EnsureTurn(white);
@@ -136,6 +138,8 @@ public sealed class Match
         else if (visits >= 3) Result = "draw:repeat";
     }
 
+    // Повтор визначаємо за шаховою позицією та розподілом кольорів.
+    // Ціль взяття на проході важлива лише за наявності легального взяття.
     private int RecordPosition(List<Move> replies)
     {
         int ep = replies.Any(m => m.To == Position.Passant && "Pp".Contains(Position.Board[m.From])) ? Position.Passant : -1;

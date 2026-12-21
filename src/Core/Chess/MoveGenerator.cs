@@ -17,6 +17,7 @@ public static class MoveGenerator
     private static IEnumerable<int> Pieces(Position p, bool white) =>
         Enumerable.Range(0, 64).Where(i => p.Board[i] != '.' && char.IsUpper(p.Board[i]) == white);
 
+    /// <summary>Відкидає ходи, після яких власний король залишається під ударом.</summary>
     public static List<Move> Legal(this Position p)
     {
         List<Move> moves = [];

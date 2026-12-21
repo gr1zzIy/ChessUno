@@ -11,6 +11,7 @@ public sealed class TurnHandler(GameDb db, RoomAccess access)
         var received = DateTime.UtcNow;
         int seat = await access.Member(code, token, ct);
         var room = await access.Load(code, ct);
+        // Клієнт надсилає версію прочитаного стану. Другий захист від гонки — concurrency token у БД.
         if (command.Version != room.Version) throw new RequestError(409, "Оновіть стан кімнати.");
         var match = RoomAccess.Current(room) ?? throw new RuleViolation("Очікуємо другого гравця.");
         var round = room.Rounds.Single();

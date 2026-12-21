@@ -13,6 +13,7 @@ public record GameView(int Round, string Board, bool WhiteTurn, bool Check,
     string[] Options, List<Turn> History, string? Result);
 public record RoomView(string Code, int Version, int You, PlayerView[] Players, GameView? Game, ClockView Clock)
 {
+    /// <summary>Формує знімок для конкретного місця. Reverse змінює колір, але не власника токена.</summary>
     public static RoomView For(Room room, int seat, Match? match)
     {
         int number = room.Rounds.MaxBy(r => r.Number)?.Number ?? 1;

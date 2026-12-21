@@ -49,6 +49,7 @@ public sealed class GameDb(DbContextOptions<GameDb> options) : DbContext(options
         rooms.HasIndex(x => x.Reconnect0Utc).HasFilter("\"Reconnect0Utc\" IS NOT NULL");
         rooms.HasIndex(x => x.Reconnect1Utc).HasFilter("\"Reconnect1Utc\" IS NOT NULL");
         rooms.Property(x => x.Code).HasMaxLength(8);
+        // Один запис кімнати координує одночасні ходи, завершення часу та повторне підключення.
         rooms.Property(x => x.Version).IsConcurrencyToken();
         rooms.HasMany(x => x.Seats).WithOne().HasForeignKey(x => x.RoomCode);
         rooms.HasMany(x => x.Rounds).WithOne().HasForeignKey(x => x.RoomCode);

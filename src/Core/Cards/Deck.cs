@@ -13,6 +13,7 @@ public sealed class Deck
     {
         var deck = new Deck();
         int id = 0;
+        // На кожен колір припадає 16 числових і 16 спеціальних карт.
         foreach (string color in new[] { "Coral", "Azure", "Mint", "Gold" })
         {
             for (int number = 0; number <= 9; number++)

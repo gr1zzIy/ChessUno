@@ -2,6 +2,7 @@ namespace ChessUno.Core.Chess;
 
 public static class Reinforcements
 {
+    // Код виставлення збігається з game.options. Клієнт і сервер отримують варіанти з одного джерела.
     public static IEnumerable<(string Code, Position Next)> Drops(this Position p, string? effect)
     {
         int budget = effect switch { "PlusTwo" => 2, "PlusFour" => 4, _ => 0 };

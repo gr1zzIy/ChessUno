@@ -15,6 +15,7 @@ public sealed record Position(
     public bool IsCapture(Move move) => Board[move.To] != '.' ||
         (move.To == Passant && char.ToUpperInvariant(Board[move.From]) == 'P');
 
+    /// <summary>Будує наступну позицію без зміни вихідної. Легальність перевіряє MoveGenerator.</summary>
     public Position Apply(Move move)
     {
         var (from, to, promotion) = move;
