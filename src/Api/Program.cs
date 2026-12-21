@@ -62,6 +62,7 @@ public static class Program
             ui.DisplayRequestDuration();
             ui.EnableFilter();
         });
+        app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription();
         app.MapRooms();
         app.MapHub<RoomHub>("/hub/rooms");
         app.MapGet("/health", async (GameDb db, CancellationToken ct) =>
